@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="card-detalhe login-card">
+        <h2>Acesso ao Sistema</h2>
+        <p class="muted">Gestão de Ativos Escolares - Cotia</p>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, msg in mensagens %}
+                    <div class="flash flash-{{ categoria }}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="post" class="form-login">
+            {{ form.hidden_tag() }}
+
+            <div class="form-campo">
+                {{ form.email.label }}
+                {{ form.email(class="input", autofocus=true) }}
+                {% for erro in form.email.errors %}
+                    <span class="erro">{{ erro }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="form-campo">
+                {{ form.senha.label }}
+                {{ form.senha(class="input") }}
+                {% for erro in form.senha.errors %}
+                    <span class="erro">{{ erro }}</span>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-primario btn-largo">Entrar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

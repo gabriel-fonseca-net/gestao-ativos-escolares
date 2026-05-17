@@ -14,13 +14,24 @@
         </div>
     </header>
 
-    <nav>
-        <div class="container">
-            <a href="{{ url_for('main.index') }}">Início</a>
-            <a href="{{ url_for('main.listar_ativos') }}">Ativos</a>
-            <a href="{{ url_for('main.relatorios_index') }}">Relatórios</a>
+<nav>
+    <div class="container nav-flex">
+        <div>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('main.index') }}">Início</a>
+                <a href="{{ url_for('main.listar_ativos') }}">Ativos</a>
+                <a href="{{ url_for('main.relatorios_index') }}">Relatórios</a>
+            {% endif %}
         </div>
-    </nav>
+        <div>
+            {% if current_user.is_authenticated %}
+                <span class="nav-usuario">{{ current_user.nome }}</span>
+                <a href="{{ url_for('main.logout') }}" class="nav-logout">Sair</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
 
     <main class="container">
         {% block content %}{% endblock %}

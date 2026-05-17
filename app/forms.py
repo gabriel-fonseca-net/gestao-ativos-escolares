@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SelectField
+from wtforms import StringField, TextAreaField, SelectField, PasswordField
 from wtforms.validators import DataRequired, Length, Optional
 
 
@@ -59,4 +59,16 @@ class FecharManutencaoForm(FlaskForm):
     descricao_solucao = TextAreaField(
         "Descrição da solução",
         validators=[DataRequired(message="Descreva como foi resolvido"), Length(max=2000)],
+    )
+
+
+
+class LoginForm(FlaskForm):
+    email = StringField(
+        "Email",
+        validators=[DataRequired(message="Obrigatório"), Length(max=150)],
+    )
+    senha = PasswordField(
+        "Senha",
+        validators=[DataRequired(message="Obrigatório")],
     )

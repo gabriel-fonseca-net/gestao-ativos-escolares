@@ -31,8 +31,33 @@ class Usuario(db.Model):
     __tablename__ = "usuarios"
 
     id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(150), nullable=False)
     email = db.Column(db.String(150), nullable=False, unique=True)
     senha_hash = db.Column(db.String(255), nullable=False)
+    ativo = db.Column(db.Boolean, default=True, nullable=False)
+
+    def set_senha(self, senha_texto):
+        from werkzeug.security import generate_password_hash
+        self.senha_hash = generate_password_hash(senha_texto)
+
+    def verificar_senha(self, senha_texto):
+        from werkzeug.security import check_password_hash
+        return check_password_hash(self.senha_hash, senha_texto)
+
+    @property
+    def is_active(self):
+        return self.ativo
+
+    @property
+    def is_authenticated(self):
+        return True
+
+    @property
+    def is_anonymous(self):
+        return False
+
+    def get_id(self):
+        return str(self.id)
 
     def __repr__(self):
         return f"<Usuario {self.email}>"

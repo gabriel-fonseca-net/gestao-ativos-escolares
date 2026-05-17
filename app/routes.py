@@ -1,14 +1,16 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_user, logout_user, login_required, current_user
 from datetime import datetime
 from app import db
-from app.models import Ativo, Escola, Categoria, Movimentacao, Manutencao
-from app.forms import AtivoForm, MovimentacaoForm, AbrirManutencaoForm, FecharManutencaoForm
+from app.models import Ativo, Escola, Categoria, Movimentacao, Manutencao, Usuario
+from app.forms import AtivoForm, MovimentacaoForm, AbrirManutencaoForm, FecharManutencaoForm, LoginForm
 from sqlalchemy import func
 
 bp = Blueprint("main", __name__)
 
 
 @bp.route("/")
+@login_required
 def index():
     total_ativos = Ativo.query.count()
     total_escolas = Escola.query.filter_by(ativa=True).count()
@@ -25,6 +27,7 @@ def index():
 
 
 @bp.route("/ativos")
+@login_required
 def listar_ativos():
     filtro_escola = request.args.get("escola", "").strip()
     filtro_situacao = request.args.get("situacao", "").strip()
@@ -72,6 +75,7 @@ def _popular_opcoes(form):
 
 
 @bp.route("/ativos/novo", methods=["GET", "POST"])
+@login_required
 def novo_ativo():
     form = AtivoForm()
     _popular_opcoes(form)
@@ -120,6 +124,7 @@ def novo_ativo():
 
 
 @bp.route("/ativos/<int:ativo_id>/editar", methods=["GET", "POST"])
+@login_required
 def editar_ativo(ativo_id):
     ativo = Ativo.query.get_or_404(ativo_id)
     form = AtivoForm(obj=ativo)
@@ -166,6 +171,7 @@ def editar_ativo(ativo_id):
 
 
 @bp.route("/ativos/<int:ativo_id>/excluir", methods=["POST"])
+@login_required
 def excluir_ativo(ativo_id):
     ativo = Ativo.query.get_or_404(ativo_id)
     patrimonio = ativo.numero_patrimonio
@@ -175,6 +181,7 @@ def excluir_ativo(ativo_id):
     return redirect(url_for("main.listar_ativos"))
 
 @bp.route("/ativos/<int:ativo_id>")
+@login_required
 def detalhe_ativo(ativo_id):
     ativo = Ativo.query.get_or_404(ativo_id)
     form_mov = MovimentacaoForm()
@@ -208,6 +215,7 @@ def detalhe_ativo(ativo_id):
 
 
 @bp.route("/ativos/<int:ativo_id>/movimentacao", methods=["POST"])
+@login_required
 def nova_movimentacao(ativo_id):
     ativo = Ativo.query.get_or_404(ativo_id)
     form = MovimentacaoForm()
@@ -236,6 +244,7 @@ def nova_movimentacao(ativo_id):
     db.session.commit()
 
 @bp.route("/ativos/<int:ativo_id>/manutencao/abrir", methods=["POST"])
+@login_required
 def abrir_manutencao(ativo_id):
     ativo = Ativo.query.get_or_404(ativo_id)
     form = AbrirManutencaoForm()
@@ -267,6 +276,7 @@ def abrir_manutencao(ativo_id):
 
 
 @bp.route("/ativos/<int:ativo_id>/manutencao/<int:manutencao_id>/fechar", methods=["POST"])
+@login_required
 def fechar_manutencao(ativo_id, manutencao_id):
     ativo = Ativo.query.get_or_404(ativo_id)
     manutencao = Manutencao.query.get_or_404(manutencao_id)
@@ -295,11 +305,13 @@ def fechar_manutencao(ativo_id, manutencao_id):
     return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
 
 @bp.route("/relatorios")
+@login_required
 def relatorios_index():
     return render_template("relatorios_index.html")
 
 
 @bp.route("/relatorios/conferencia")
+@login_required
 def relatorio_conferencia():
     escolas = Escola.query.filter_by(ativa=True).order_by(Escola.nome).all()
     categorias = Categoria.query.order_by(Categoria.nome).all()
@@ -347,6 +359,7 @@ def relatorio_conferencia():
 
 
 @bp.route("/relatorios/manutencoes-abertas")
+@login_required
 def relatorio_manutencoes_abertas():
     manutencoes = (
         Manutencao.query.filter(
@@ -370,3 +383,36 @@ def relatorio_manutencoes_abertas():
         itens=itens,
     )
 
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
+
+    form = LoginForm()
+
+    if form.validate_on_submit():
+        usuario = Usuario.query.filter_by(email=form.email.data.strip().lower()).first()
+
+        if usuario is None or not usuario.verificar_senha(form.senha.data):
+            flash("Email ou senha inválidos.", "erro")
+            return render_template("login.html", form=form)
+
+        if not usuario.ativo:
+            flash("Usuário desativado. Procure o administrador.", "erro")
+            return render_template("login.html", form=form)
+
+        login_user(usuario)
+        flash(f"Bem-vindo, {usuario.nome}.", "sucesso")
+        return redirect(url_for("main.index"))
+
+    return render_template("login.html", form=form)
+
+
+@bp.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    flash("Sessão encerrada.", "sucesso")
+    return redirect(url_for("main.login"))

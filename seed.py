@@ -1,5 +1,5 @@
 from app import create_app, db
-from app.models import Escola, Categoria, Ativo
+from app.models import Escola, Categoria, Ativo, Usuario
 
 app = create_app()
 
@@ -7,6 +7,14 @@ with app.app_context():
     if Ativo.query.first():
         print("Banco ja tem dados. Saindo.")
         exit()
+
+    admin = Usuario(
+        nome="Administrador",
+        email="admin@cotia.sp.gov.br",
+        ativo=True,
+    )
+    admin.set_senha("admin123")
+    db.session.add(admin)
 
     escolas = [
         Escola(nome="EMEF Professor Jose da Silva"),
@@ -78,4 +86,6 @@ with app.app_context():
     db.session.add_all(ativos)
     db.session.commit()
 
-    print(f"Inseridos: {len(escolas)} escolas, {len(categorias)} categorias, {len(ativos)} ativos.")
+    print(f"Inseridos: 1 usuario admin, {len(escolas)} escolas, {len(categorias)} categorias, {len(ativos)} ativos.")
+    print("Login: admin@cotia.sp.gov.br")
+    print("Senha: admin123")
