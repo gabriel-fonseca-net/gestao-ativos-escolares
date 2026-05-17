@@ -3,10 +3,21 @@
 {% block title %}Ativos{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h2>Ativos cadastrados</h2>
-    <p class="muted">Total: {{ ativos|length }} {{ "ativo" if ativos|length == 1 else "ativos" }}</p>
+<div class="page-header page-header-acao">
+    <div>
+        <h2>Ativos cadastrados</h2>
+        <p class="muted">Total: {{ ativos|length }} {{ "ativo" if ativos|length == 1 else "ativos" }}</p>
+    </div>
+    <a href="{{ url_for('main.novo_ativo') }}" class="btn-primario">+ Novo ativo</a>
 </div>
+
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+        {% for categoria, msg in mensagens %}
+            <div class="flash flash-{{ categoria }}">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
 
 <form method="get" class="filtros">
     <div class="filtro-campo">
@@ -50,6 +61,7 @@
             <th>Escola</th>
             <th>Localização</th>
             <th>Situação</th>
+            <th>Ações</th>
         </tr>
     </thead>
     <tbody>
@@ -68,6 +80,13 @@
                     {% else %}{{ ativo.situacao }}
                     {% endif %}
                 </span>
+            </td>
+            <td class="acoes">
+                <a href="{{ url_for('main.editar_ativo', ativo_id=ativo.id) }}" class="link-acao">Editar</a>
+                <form method="post" action="{{ url_for('main.excluir_ativo', ativo_id=ativo.id) }}" style="display:inline" onsubmit="return confirm('Excluir o ativo {{ ativo.numero_patrimonio }}?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="link-acao link-acao-perigo">Excluir</button>
+                </form>
             </td>
         </tr>
         {% endfor %}

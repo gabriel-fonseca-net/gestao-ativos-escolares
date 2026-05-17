@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>{{ titulo }}</h2>
+    <p class="muted">{{ subtitulo }}</p>
+</div>
+
+<form method="post" class="form-ativo">
+    {{ form.hidden_tag() }}
+
+    <div class="form-grid">
+        <div class="form-campo">
+            {{ form.numero_patrimonio.label }}
+            {{ form.numero_patrimonio(class="input") }}
+            {% for erro in form.numero_patrimonio.errors %}
+                <span class="erro">{{ erro }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-campo">
+            {{ form.descricao.label }}
+            {{ form.descricao(class="input") }}
+            {% for erro in form.descricao.errors %}
+                <span class="erro">{{ erro }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-campo">
+            {{ form.marca.label }}
+            {{ form.marca(class="input") }}
+        </div>
+
+        <div class="form-campo">
+            {{ form.modelo.label }}
+            {{ form.modelo(class="input") }}
+        </div>
+
+        <div class="form-campo">
+            {{ form.numero_serie.label }}
+            {{ form.numero_serie(class="input") }}
+        </div>
+
+        <div class="form-campo">
+            {{ form.situacao.label }}
+            {{ form.situacao(class="input") }}
+        </div>
+
+        <div class="form-campo">
+            {{ form.escola_id.label }}
+            {{ form.escola_id(class="input") }}
+            {% for erro in form.escola_id.errors %}
+                <span class="erro">{{ erro }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-campo">
+            {{ form.categoria_id.label }}
+            {{ form.categoria_id(class="input") }}
+            {% for erro in form.categoria_id.errors %}
+                <span class="erro">{{ erro }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-campo">
+            {{ form.localizacao.label }}
+            {{ form.localizacao(class="input") }}
+        </div>
+
+        <div class="form-campo">
+            {{ form.responsavel.label }}
+            {{ form.responsavel(class="input") }}
+        </div>
+
+        <div class="form-campo form-campo-largo">
+            {{ form.observacoes.label }}
+            {{ form.observacoes(class="input", rows=4) }}
+        </div>
+    </div>
+
+    <div class="form-acoes">
+        <button type="submit" class="btn-primario">Salvar</button>
+        <a href="{{ url_for('main.listar_ativos') }}" class="btn-secundario">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

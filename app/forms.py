@@ -1,0 +1,41 @@
+from flask_wtf import FlaskForm
+from wtforms import StringField, TextAreaField, SelectField
+from wtforms.validators import DataRequired, Length, Optional
+
+
+class AtivoForm(FlaskForm):
+    numero_patrimonio = StringField(
+        "Número de patrimônio",
+        validators=[DataRequired(message="Obrigatório"), Length(max=50)],
+    )
+    descricao = StringField(
+        "Descrição",
+        validators=[DataRequired(message="Obrigatório"), Length(max=255)],
+    )
+    marca = StringField("Marca", validators=[Optional(), Length(max=100)])
+    modelo = StringField("Modelo", validators=[Optional(), Length(max=100)])
+    numero_serie = StringField(
+        "Número de série", validators=[Optional(), Length(max=100)]
+    )
+    situacao = SelectField(
+        "Situação",
+        choices=[
+            ("em_uso", "Em uso"),
+            ("em_manutencao", "Em manutenção"),
+            ("inativo", "Inativo"),
+        ],
+        validators=[DataRequired()],
+    )
+    localizacao = StringField(
+        "Localização", validators=[Optional(), Length(max=150)]
+    )
+    responsavel = StringField(
+        "Responsável", validators=[Optional(), Length(max=150)]
+    )
+    observacoes = TextAreaField("Observações", validators=[Optional()])
+    escola_id = SelectField(
+        "Escola", coerce=int, validators=[DataRequired(message="Selecione")]
+    )
+    categoria_id = SelectField(
+        "Categoria", coerce=int, validators=[DataRequired(message="Selecione")]
+    )
