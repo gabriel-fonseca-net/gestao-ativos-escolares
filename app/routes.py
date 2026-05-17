@@ -1,7 +1,9 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+from datetime import datetime
 from app import db
-from app.models import Ativo, Escola, Categoria, Movimentacao
-from app.forms import AtivoForm, MovimentacaoForm
+from app.models import Ativo, Escola, Categoria, Movimentacao, Manutencao
+from app.forms import AtivoForm, MovimentacaoForm, AbrirManutencaoForm, FecharManutencaoForm
+from sqlalchemy import func
 
 bp = Blueprint("main", __name__)
 
@@ -175,17 +177,33 @@ def excluir_ativo(ativo_id):
 @bp.route("/ativos/<int:ativo_id>")
 def detalhe_ativo(ativo_id):
     ativo = Ativo.query.get_or_404(ativo_id)
-    form = MovimentacaoForm()
+    form_mov = MovimentacaoForm()
+    form_abrir = AbrirManutencaoForm()
+    form_fechar = FecharManutencaoForm()
+
     movimentacoes = (
         Movimentacao.query.filter_by(ativo_id=ativo.id)
         .order_by(Movimentacao.data_movimentacao.desc())
         .all()
     )
+    manutencoes = (
+        Manutencao.query.filter_by(ativo_id=ativo.id)
+        .order_by(Manutencao.data_abertura.desc())
+        .all()
+    )
+    manutencao_aberta = next(
+        (m for m in manutencoes if m.status in ("aberto", "em_andamento")), None
+    )
+
     return render_template(
         "ativo_detalhe.html",
         ativo=ativo,
-        form=form,
+        form=form_mov,
+        form_abrir=form_abrir,
+        form_fechar=form_fechar,
         movimentacoes=movimentacoes,
+        manutencoes=manutencoes,
+        manutencao_aberta=manutencao_aberta,
     )
 
 
@@ -217,7 +235,138 @@ def nova_movimentacao(ativo_id):
     db.session.add(movimentacao)
     db.session.commit()
 
+@bp.route("/ativos/<int:ativo_id>/manutencao/abrir", methods=["POST"])
+def abrir_manutencao(ativo_id):
+    ativo = Ativo.query.get_or_404(ativo_id)
+    form = AbrirManutencaoForm()
 
-    flash(f"Movimentação registrada: {origem or '—'} → {destino}.", "sucesso")
+    if not form.validate_on_submit():
+        flash("Descreva o problema antes de abrir a manutenção.", "erro")
+        return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+    ja_aberta = Manutencao.query.filter(
+        Manutencao.ativo_id == ativo.id,
+        Manutencao.status.in_(["aberto", "em_andamento"]),
+    ).first()
+    if ja_aberta:
+        flash("Já existe uma manutenção em aberto para este ativo.", "erro")
+        return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+    manutencao = Manutencao(
+        ativo_id=ativo.id,
+        descricao_problema=form.descricao_problema.data.strip(),
+        status="aberto",
+    )
+    ativo.situacao = "em_manutencao"
+
+    db.session.add(manutencao)
+    db.session.commit()
+
+    flash("Chamado de manutenção aberto.", "sucesso")
     return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+
+@bp.route("/ativos/<int:ativo_id>/manutencao/<int:manutencao_id>/fechar", methods=["POST"])
+def fechar_manutencao(ativo_id, manutencao_id):
+    ativo = Ativo.query.get_or_404(ativo_id)
+    manutencao = Manutencao.query.get_or_404(manutencao_id)
+
+    if manutencao.ativo_id != ativo.id:
+        flash("Manutenção não pertence a este ativo.", "erro")
+        return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+    if manutencao.status == "concluido":
+        flash("Esta manutenção já está concluída.", "erro")
+        return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+    form = FecharManutencaoForm()
+    if not form.validate_on_submit():
+        flash("Descreva a solução antes de fechar.", "erro")
+        return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+    manutencao.descricao_solucao = form.descricao_solucao.data.strip()
+    manutencao.status = "concluido"
+    manutencao.data_fechamento = datetime.utcnow()
+    ativo.situacao = "em_uso"
+
+    db.session.commit()
+
+    flash("Manutenção concluída.", "sucesso")
+    return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+@bp.route("/relatorios")
+def relatorios_index():
+    return render_template("relatorios_index.html")
+
+
+@bp.route("/relatorios/conferencia")
+def relatorio_conferencia():
+    escolas = Escola.query.filter_by(ativa=True).order_by(Escola.nome).all()
+    categorias = Categoria.query.order_by(Categoria.nome).all()
+
+    contagens = (
+        db.session.query(
+            Ativo.escola_id,
+            Ativo.categoria_id,
+            func.count(Ativo.id),
+        )
+        .group_by(Ativo.escola_id, Ativo.categoria_id)
+        .all()
+    )
+
+    mapa = {}
+    for escola_id, categoria_id, total in contagens:
+        mapa[(escola_id, categoria_id)] = total
+
+    linhas = []
+    totais_por_categoria = {c.id: 0 for c in categorias}
+    total_geral = 0
+
+    for escola in escolas:
+        celulas = []
+        total_escola = 0
+        for categoria in categorias:
+            qtd = mapa.get((escola.id, categoria.id), 0)
+            celulas.append(qtd)
+            total_escola += qtd
+            totais_por_categoria[categoria.id] += qtd
+        linhas.append({
+            "escola": escola,
+            "celulas": celulas,
+            "total": total_escola,
+        })
+        total_geral += total_escola
+
+    return render_template(
+        "relatorio_conferencia.html",
+        categorias=categorias,
+        linhas=linhas,
+        totais_por_categoria=[totais_por_categoria[c.id] for c in categorias],
+        total_geral=total_geral,
+    )
+
+
+@bp.route("/relatorios/manutencoes-abertas")
+def relatorio_manutencoes_abertas():
+    manutencoes = (
+        Manutencao.query.filter(
+            Manutencao.status.in_(["aberto", "em_andamento"])
+        )
+        .order_by(Manutencao.data_abertura.asc())
+        .all()
+    )
+
+    agora = datetime.utcnow()
+    itens = []
+    for m in manutencoes:
+        delta = agora - m.data_abertura
+        itens.append({
+            "manutencao": m,
+            "dias_aberto": delta.days,
+        })
+
+    return render_template(
+        "relatorio_manutencoes_abertas.html",
+        itens=itens,
+    )
 

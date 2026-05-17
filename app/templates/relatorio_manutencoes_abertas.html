@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Manutenções em Aberto{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-acao">
+    <div>
+        <h2>Manutenções em Aberto</h2>
+        <p class="muted">Chamados não concluídos, ordenados pelos mais antigos</p>
+    </div>
+    <a href="{{ url_for('main.relatorios_index') }}" class="btn-secundario">Voltar</a>
+</div>
+
+{% if itens %}
+<table class="tabela">
+    <thead>
+        <tr>
+            <th>Patrimônio</th>
+            <th>Descrição</th>
+            <th>Escola</th>
+            <th>Problema</th>
+            <th>Aberta em</th>
+            <th>Dias em aberto</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in itens %}
+        <tr>
+            <td>
+                <a href="{{ url_for('main.detalhe_ativo', ativo_id=item.manutencao.ativo.id) }}" class="link-patrimonio">
+                    <strong>{{ item.manutencao.ativo.numero_patrimonio }}</strong>
+                </a>
+            </td>
+            <td>{{ item.manutencao.ativo.descricao }}</td>
+            <td>{{ item.manutencao.ativo.escola.nome }}</td>
+            <td>{{ item.manutencao.descricao_problema }}</td>
+            <td>{{ item.manutencao.data_abertura.strftime("%d/%m/%Y") }}</td>
+            <td class="td-numero">
+                {% if item.dias_aberto >= 30 %}
+                    <span class="badge badge-status-aberto">{{ item.dias_aberto }} dias</span>
+                {% elif item.dias_aberto >= 7 %}
+                    <strong>{{ item.dias_aberto }} dias</strong>
+                {% else %}
+                    {{ item.dias_aberto }} dias
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p class="muted-pequeno" style="margin-top: 1rem;">
+    Total: <strong>{{ itens|length }}</strong> manutenções em aberto.
+</p>
+{% else %}
+    <p class="vazio">Não há manutenções em aberto no momento. 🎉</p>
+{% endif %}
+{% endblock %}

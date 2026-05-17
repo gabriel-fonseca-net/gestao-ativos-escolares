@@ -64,26 +64,64 @@
         </dl>
     </div>
 
-    <div class="card-detalhe">
-        <h3>Registrar movimentação</h3>
-        <form method="post" action="{{ url_for('main.nova_movimentacao', ativo_id=ativo.id) }}" class="form-mov">
-            {{ form.hidden_tag() }}
-            <p class="muted-pequeno">
-                De: <strong>{{ ativo.localizacao or "—" }}</strong>
-            </p>
-            <div class="form-campo">
-                {{ form.localizacao_destino.label }}
-                {{ form.localizacao_destino(class="input") }}
-                {% for erro in form.localizacao_destino.errors %}
-                    <span class="erro">{{ erro }}</span>
-                {% endfor %}
-            </div>
-            <div class="form-campo">
-                {{ form.motivo.label }}
-                {{ form.motivo(class="input", rows=3) }}
-            </div>
-            <button type="submit" class="btn-primario">Registrar</button>
-        </form>
+    <div class="cards-acoes">
+        <div class="card-detalhe">
+            <h3>Registrar movimentação</h3>
+            <form method="post" action="{{ url_for('main.nova_movimentacao', ativo_id=ativo.id) }}" class="form-mov">
+                {{ form.hidden_tag() }}
+                <p class="muted-pequeno">
+                    De: <strong>{{ ativo.localizacao or "—" }}</strong>
+                </p>
+                <div class="form-campo">
+                    {{ form.localizacao_destino.label }}
+                    {{ form.localizacao_destino(class="input") }}
+                    {% for erro in form.localizacao_destino.errors %}
+                        <span class="erro">{{ erro }}</span>
+                    {% endfor %}
+                </div>
+                <div class="form-campo">
+                    {{ form.motivo.label }}
+                    {{ form.motivo(class="input", rows=2) }}
+                </div>
+                <button type="submit" class="btn-primario">Registrar</button>
+            </form>
+        </div>
+
+        <div class="card-detalhe">
+            {% if manutencao_aberta %}
+                <h3>Fechar manutenção em aberto</h3>
+                <p class="muted-pequeno">
+                    Aberta em {{ manutencao_aberta.data_abertura.strftime("%d/%m/%Y %H:%M") }}
+                </p>
+                <p class="problema-aberto">
+                    <strong>Problema:</strong> {{ manutencao_aberta.descricao_problema }}
+                </p>
+                <form method="post" action="{{ url_for('main.fechar_manutencao', ativo_id=ativo.id, manutencao_id=manutencao_aberta.id) }}" class="form-mov">
+                    {{ form_fechar.hidden_tag() }}
+                    <div class="form-campo">
+                        {{ form_fechar.descricao_solucao.label }}
+                        {{ form_fechar.descricao_solucao(class="input", rows=3) }}
+                        {% for erro in form_fechar.descricao_solucao.errors %}
+                            <span class="erro">{{ erro }}</span>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn-primario">Concluir manutenção</button>
+                </form>
+            {% else %}
+                <h3>Abrir manutenção</h3>
+                <form method="post" action="{{ url_for('main.abrir_manutencao', ativo_id=ativo.id) }}" class="form-mov">
+                    {{ form_abrir.hidden_tag() }}
+                    <div class="form-campo">
+                        {{ form_abrir.descricao_problema.label }}
+                        {{ form_abrir.descricao_problema(class="input", rows=3) }}
+                        {% for erro in form_abrir.descricao_problema.errors %}
+                            <span class="erro">{{ erro }}</span>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn-primario">Abrir chamado</button>
+                </form>
+            {% endif %}
+        </div>
     </div>
 </div>
 
@@ -112,6 +150,44 @@
         </table>
     {% else %}
         <p class="vazio-pequeno">Nenhuma movimentação registrada ainda.</p>
+    {% endif %}
+</div>
+
+<div class="card-detalhe card-largo">
+    <h3>Histórico de manutenções</h3>
+    {% if manutencoes %}
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Aberta em</th>
+                    <th>Problema</th>
+                    <th>Solução</th>
+                    <th>Status</th>
+                    <th>Fechada em</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in manutencoes %}
+                <tr>
+                    <td>{{ m.data_abertura.strftime("%d/%m/%Y %H:%M") }}</td>
+                    <td>{{ m.descricao_problema }}</td>
+                    <td>{{ m.descricao_solucao or "—" }}</td>
+                    <td>
+                        <span class="badge badge-status-{{ m.status }}">
+                            {% if m.status == "aberto" %}Aberto
+                            {% elif m.status == "em_andamento" %}Em andamento
+                            {% elif m.status == "concluido" %}Concluído
+                            {% else %}{{ m.status }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>{{ m.data_fechamento.strftime("%d/%m/%Y %H:%M") if m.data_fechamento else "—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="vazio-pequeno">Nenhuma manutenção registrada.</p>
     {% endif %}
 </div>
 {% endblock %}

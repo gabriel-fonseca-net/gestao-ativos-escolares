@@ -47,3 +47,16 @@ class MovimentacaoForm(FlaskForm):
         validators=[DataRequired(message="Obrigatório"), Length(max=150)],
     )
     motivo = TextAreaField("Motivo (opcional)", validators=[Optional()])
+
+class AbrirManutencaoForm(FlaskForm):
+    descricao_problema = TextAreaField(
+        "Descrição do problema",
+        validators=[DataRequired(message="Descreva o problema"), Length(max=2000)],
+    )
+
+
+class FecharManutencaoForm(FlaskForm):
+    descricao_solucao = TextAreaField(
+        "Descrição da solução",
+        validators=[DataRequired(message="Descreva como foi resolvido"), Length(max=2000)],
+    )

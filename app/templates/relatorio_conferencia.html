@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Conferência Patrimonial{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-acao">
+    <div>
+        <h2>Conferência Patrimonial</h2>
+        <p class="muted">Distribuição de ativos por escola e categoria</p>
+    </div>
+    <a href="{{ url_for('main.relatorios_index') }}" class="btn-secundario">Voltar</a>
+</div>
+
+{% if total_geral == 0 %}
+    <p class="vazio">Nenhum ativo cadastrado.</p>
+{% else %}
+<div class="tabela-wrapper">
+    <table class="tabela tabela-relatorio">
+        <thead>
+            <tr>
+                <th class="th-escola">Escola</th>
+                {% for categoria in categorias %}
+                    <th class="th-categoria">{{ categoria.nome }}</th>
+                {% endfor %}
+                <th class="th-total">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for linha in linhas %}
+            <tr>
+                <td class="td-escola">{{ linha.escola.nome }}</td>
+                {% for celula in linha.celulas %}
+                    <td class="td-numero">{{ celula or "—" }}</td>
+                {% endfor %}
+                <td class="td-numero td-total">{{ linha.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td class="td-escola td-total">Total</td>
+                {% for total in totais_por_categoria %}
+                    <td class="td-numero td-total">{{ total or "—" }}</td>
+                {% endfor %}
+                <td class="td-numero td-total td-total-geral">{{ total_geral }}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<p class="muted-pequeno" style="margin-top: 1rem;">
+    Total geral: <strong>{{ total_geral }}</strong> ativos distribuídos em <strong>{{ linhas|length }}</strong> escolas e <strong>{{ categorias|length }}</strong> categorias.
+</p>
+{% endif %}
+{% endblock %}

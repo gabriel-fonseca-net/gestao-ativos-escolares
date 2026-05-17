@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Relatórios</h2>
+    <p class="muted">Visualizações agregadas dos dados do sistema</p>
+</div>
+
+<div class="relatorios-grid">
+    <a href="{{ url_for('main.relatorio_conferencia') }}" class="card-relatorio">
+        <h3>Conferência Patrimonial</h3>
+        <p>Distribuição de ativos por escola e categoria. Útil para auditoria e inventário.</p>
+        <span class="card-relatorio-acao">Abrir →</span>
+    </a>
+
+    <a href="{{ url_for('main.relatorio_manutencoes_abertas') }}" class="card-relatorio">
+        <h3>Manutenções em Aberto</h3>
+        <p>Chamados não concluídos, ordenados pelos mais antigos. Apoia priorização da equipe técnica.</p>
+        <span class="card-relatorio-acao">Abrir →</span>
+    </a>
+</div>
+{% endblock %}
