@@ -20,6 +20,8 @@
             {% if current_user.is_authenticated %}
                 <a href="{{ url_for('main.index') }}">Início</a>
                 <a href="{{ url_for('main.listar_ativos') }}">Ativos</a>
+                <a href="{{ url_for('main.listar_escolas') }}">Escolas</a>
+                <a href="{{ url_for('main.listar_categorias') }}">Categorias</a>
                 <a href="{{ url_for('main.relatorios_index') }}">Relatórios</a>
             {% endif %}
         </div>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Categorias{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-acao">
+    <div>
+        <h2>Categorias cadastradas</h2>
+        <p class="muted">Total: {{ categorias|length }}</p>
+    </div>
+    <a href="{{ url_for('main.nova_categoria') }}" class="btn-primario">+ Nova categoria</a>
+</div>
+
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+        {% for categoria, msg in mensagens %}
+            <div class="flash flash-{{ categoria }}">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% if categorias %}
+<table class="tabela">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Ativos vinculados</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for categoria in categorias %}
+        <tr>
+            <td><strong>{{ categoria.nome }}</strong></td>
+            <td>{{ categoria.ativos|length }}</td>
+            <td class="acoes">
+                <a href="{{ url_for('main.editar_categoria', categoria_id=categoria.id) }}" class="link-acao">Editar</a>
+                <form method="post" action="{{ url_for('main.excluir_categoria', categoria_id=categoria.id) }}" style="display:inline" onsubmit="return confirm('Excluir a categoria {{ categoria.nome }}?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="link-acao link-acao-perigo">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="vazio">Nenhuma categoria cadastrada.</p>
+{% endif %}
+{% endblock %}

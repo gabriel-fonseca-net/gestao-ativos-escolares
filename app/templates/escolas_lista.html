@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Escolas{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-acao">
+    <div>
+        <h2>Escolas cadastradas</h2>
+        <p class="muted">Total: {{ escolas|length }}</p>
+    </div>
+    <a href="{{ url_for('main.nova_escola') }}" class="btn-primario">+ Nova escola</a>
+</div>
+
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+        {% for categoria, msg in mensagens %}
+            <div class="flash flash-{{ categoria }}">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% if escolas %}
+<table class="tabela">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Status</th>
+            <th>Ativos vinculados</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for escola in escolas %}
+        <tr>
+            <td><strong>{{ escola.nome }}</strong></td>
+            <td>
+                {% if escola.ativa %}
+                    <span class="badge badge-em_uso">Ativa</span>
+                {% else %}
+                    <span class="badge badge-inativo">Inativa</span>
+                {% endif %}
+            </td>
+            <td>{{ escola.ativos|length }}</td>
+            <td class="acoes">
+                <a href="{{ url_for('main.editar_escola', escola_id=escola.id) }}" class="link-acao">Editar</a>
+                <form method="post" action="{{ url_for('main.excluir_escola', escola_id=escola.id) }}" style="display:inline" onsubmit="return confirm('Excluir a escola {{ escola.nome }}?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="link-acao link-acao-perigo">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="vazio">Nenhuma escola cadastrada.</p>
+{% endif %}
+{% endblock %}

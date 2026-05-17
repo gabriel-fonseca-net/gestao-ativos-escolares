@@ -3,7 +3,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 from datetime import datetime
 from app import db
 from app.models import Ativo, Escola, Categoria, Movimentacao, Manutencao, Usuario
-from app.forms import AtivoForm, MovimentacaoForm, AbrirManutencaoForm, FecharManutencaoForm, LoginForm
+from app.forms import AtivoForm, MovimentacaoForm, AbrirManutencaoForm, FecharManutencaoForm, LoginForm, EscolaForm, CategoriaForm
 from sqlalchemy import func
 
 bp = Blueprint("main", __name__)
@@ -416,3 +416,148 @@ def logout():
     logout_user()
     flash("Sessão encerrada.", "sucesso")
     return redirect(url_for("main.login"))
+
+
+# ============== Escolas ==============
+
+@bp.route("/escolas")
+@login_required
+def listar_escolas():
+    escolas = Escola.query.order_by(Escola.nome).all()
+    return render_template("escolas_lista.html", escolas=escolas)
+
+
+@bp.route("/escolas/nova", methods=["GET", "POST"])
+@login_required
+def nova_escola():
+    form = EscolaForm()
+
+    if form.validate_on_submit():
+        nome = form.nome.data.strip()
+
+        if Escola.query.filter_by(nome=nome).first():
+            flash(f"Já existe uma escola com o nome '{nome}'.", "erro")
+            return render_template("escola_form.html", form=form, titulo="Nova escola")
+
+        escola = Escola(nome=nome, ativa=form.ativa.data)
+        db.session.add(escola)
+        db.session.commit()
+        flash(f"Escola '{nome}' cadastrada com sucesso.", "sucesso")
+        return redirect(url_for("main.listar_escolas"))
+
+    return render_template("escola_form.html", form=form, titulo="Nova escola")
+
+
+@bp.route("/escolas/<int:escola_id>/editar", methods=["GET", "POST"])
+@login_required
+def editar_escola(escola_id):
+    escola = Escola.query.get_or_404(escola_id)
+    form = EscolaForm(obj=escola)
+
+    if form.validate_on_submit():
+        novo_nome = form.nome.data.strip()
+
+        if novo_nome != escola.nome:
+            existe = Escola.query.filter_by(nome=novo_nome).first()
+            if existe:
+                flash(f"Já existe outra escola com o nome '{novo_nome}'.", "erro")
+                return render_template("escola_form.html", form=form, titulo="Editar escola")
+
+        escola.nome = novo_nome
+        escola.ativa = form.ativa.data
+        db.session.commit()
+        flash(f"Escola '{escola.nome}' atualizada.", "sucesso")
+        return redirect(url_for("main.listar_escolas"))
+
+    return render_template("escola_form.html", form=form, titulo="Editar escola")
+
+
+@bp.route("/escolas/<int:escola_id>/excluir", methods=["POST"])
+@login_required
+def excluir_escola(escola_id):
+    escola = Escola.query.get_or_404(escola_id)
+
+    if escola.ativos:
+        flash(
+            f"Não é possível excluir '{escola.nome}': existem {len(escola.ativos)} ativos vinculados a esta escola.",
+            "erro",
+        )
+        return redirect(url_for("main.listar_escolas"))
+
+    nome = escola.nome
+    db.session.delete(escola)
+    db.session.commit()
+    flash(f"Escola '{nome}' excluída.", "sucesso")
+    return redirect(url_for("main.listar_escolas"))
+
+
+# ============== Categorias ==============
+
+@bp.route("/categorias")
+@login_required
+def listar_categorias():
+    categorias = Categoria.query.order_by(Categoria.nome).all()
+    return render_template("categorias_lista.html", categorias=categorias)
+
+
+@bp.route("/categorias/nova", methods=["GET", "POST"])
+@login_required
+def nova_categoria():
+    form = CategoriaForm()
+
+    if form.validate_on_submit():
+        nome = form.nome.data.strip()
+
+        if Categoria.query.filter_by(nome=nome).first():
+            flash(f"Já existe uma categoria com o nome '{nome}'.", "erro")
+            return render_template("categoria_form.html", form=form, titulo="Nova categoria")
+
+        categoria = Categoria(nome=nome)
+        db.session.add(categoria)
+        db.session.commit()
+        flash(f"Categoria '{nome}' cadastrada com sucesso.", "sucesso")
+        return redirect(url_for("main.listar_categorias"))
+
+    return render_template("categoria_form.html", form=form, titulo="Nova categoria")
+
+
+@bp.route("/categorias/<int:categoria_id>/editar", methods=["GET", "POST"])
+@login_required
+def editar_categoria(categoria_id):
+    categoria = Categoria.query.get_or_404(categoria_id)
+    form = CategoriaForm(obj=categoria)
+
+    if form.validate_on_submit():
+        novo_nome = form.nome.data.strip()
+
+        if novo_nome != categoria.nome:
+            existe = Categoria.query.filter_by(nome=novo_nome).first()
+            if existe:
+                flash(f"Já existe outra categoria com o nome '{novo_nome}'.", "erro")
+                return render_template("categoria_form.html", form=form, titulo="Editar categoria")
+
+        categoria.nome = novo_nome
+        db.session.commit()
+        flash(f"Categoria '{categoria.nome}' atualizada.", "sucesso")
+        return redirect(url_for("main.listar_categorias"))
+
+    return render_template("categoria_form.html", form=form, titulo="Editar categoria")
+
+
+@bp.route("/categorias/<int:categoria_id>/excluir", methods=["POST"])
+@login_required
+def excluir_categoria(categoria_id):
+    categoria = Categoria.query.get_or_404(categoria_id)
+
+    if categoria.ativos:
+        flash(
+            f"Não é possível excluir '{categoria.nome}': existem {len(categoria.ativos)} ativos vinculados a esta categoria.",
+            "erro",
+        )
+        return redirect(url_for("main.listar_categorias"))
+
+    nome = categoria.nome
+    db.session.delete(categoria)
+    db.session.commit()
+    flash(f"Categoria '{nome}' excluída.", "sucesso")
+    return redirect(url_for("main.listar_categorias"))

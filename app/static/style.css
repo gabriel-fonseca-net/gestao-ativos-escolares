@@ -609,3 +609,24 @@ textarea.input {
     opacity: 1;
     background: rgba(255, 255, 255, 0.1);
 }
+
+/* === Form com checkbox === */
+
+.form-campo-checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-campo-checkbox label {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #1f2937;
+    cursor: pointer;
+}
+
+.form-campo-checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}

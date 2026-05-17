@@ -1,7 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SelectField, PasswordField
+from wtforms import StringField, TextAreaField, SelectField, PasswordField, BooleanField
 from wtforms.validators import DataRequired, Length, Optional
-
 
 class AtivoForm(FlaskForm):
     numero_patrimonio = StringField(
@@ -72,3 +71,20 @@ class LoginForm(FlaskForm):
         "Senha",
         validators=[DataRequired(message="Obrigatório")],
     )
+
+
+
+class EscolaForm(FlaskForm):
+    nome = StringField(
+        "Nome da escola",
+        validators=[DataRequired(message="Obrigatório"), Length(max=200)],
+    )
+    ativa = BooleanField("Escola ativa", default=True)
+
+
+class CategoriaForm(FlaskForm):
+    nome = StringField(
+        "Nome da categoria",
+        validators=[DataRequired(message="Obrigatório"), Length(max=100)],
+    )
+
