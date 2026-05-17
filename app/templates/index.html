@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Início{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Bem-vindo</h2>
+    <p class="muted">Sistema simplificado para gestão de ativos escolares</p>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <h3>{{ total_ativos }}</h3>
+        <p>Ativos cadastrados</p>
+    </div>
+    <div class="card">
+        <h3>{{ total_escolas }}</h3>
+        <p>Escolas</p>
+    </div>
+    <div class="card">
+        <h3>{{ total_em_uso }}</h3>
+        <p>Em uso</p>
+    </div>
+    <div class="card">
+        <h3>{{ total_em_manutencao }}</h3>
+        <p>Em manutenção</p>
+    </div>
+</div>
+
+<p style="margin-top: 2rem;">
+    <a href="{{ url_for('main.listar_ativos') }}" class="btn-primario">Ver todos os ativos</a>
+</p>
+{% endblock %}

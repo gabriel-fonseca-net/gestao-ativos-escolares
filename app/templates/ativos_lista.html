@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Ativos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Ativos cadastrados</h2>
+    <p class="muted">Total: {{ ativos|length }} {{ "ativo" if ativos|length == 1 else "ativos" }}</p>
+</div>
+
+<form method="get" class="filtros">
+    <div class="filtro-campo">
+        <label for="escola">Escola:</label>
+        <select name="escola" id="escola">
+            <option value="">Todas</option>
+            {% for escola in escolas %}
+                <option value="{{ escola.id }}" {% if filtro_escola == escola.id|string %}selected{% endif %}>
+                    {{ escola.nome }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filtro-campo">
+        <label for="situacao">Situação:</label>
+        <select name="situacao" id="situacao">
+            <option value="">Todas</option>
+            <option value="em_uso" {% if filtro_situacao == "em_uso" %}selected{% endif %}>Em uso</option>
+            <option value="em_manutencao" {% if filtro_situacao == "em_manutencao" %}selected{% endif %}>Em manutenção</option>
+            <option value="inativo" {% if filtro_situacao == "inativo" %}selected{% endif %}>Inativo</option>
+        </select>
+    </div>
+
+    <div class="filtro-campo">
+        <label for="busca">Busca:</label>
+        <input type="text" name="busca" id="busca" value="{{ filtro_busca or '' }}" placeholder="Patrimônio ou descrição">
+    </div>
+
+    <button type="submit">Filtrar</button>
+    <a href="{{ url_for('main.listar_ativos') }}" class="btn-secundario">Limpar</a>
+</form>
+
+{% if ativos %}
+<table class="tabela">
+    <thead>
+        <tr>
+            <th>Patrimônio</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Escola</th>
+            <th>Localização</th>
+            <th>Situação</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ativo in ativos %}
+        <tr>
+            <td><strong>{{ ativo.numero_patrimonio }}</strong></td>
+            <td>{{ ativo.descricao }}</td>
+            <td>{{ ativo.categoria.nome }}</td>
+            <td>{{ ativo.escola.nome }}</td>
+            <td>{{ ativo.localizacao or "—" }}</td>
+            <td>
+                <span class="badge badge-{{ ativo.situacao }}">
+                    {% if ativo.situacao == "em_uso" %}Em uso
+                    {% elif ativo.situacao == "em_manutencao" %}Em manutenção
+                    {% elif ativo.situacao == "inativo" %}Inativo
+                    {% else %}{{ ativo.situacao }}
+                    {% endif %}
+                </span>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="vazio">Nenhum ativo encontrado com os filtros aplicados.</p>
+{% endif %}
+{% endblock %}

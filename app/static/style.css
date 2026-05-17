@@ -1,0 +1,240 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1f2937;
+    background: #f3f4f6;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 1.5rem 0;
+}
+
+header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+header .subtitulo {
+    font-size: 0.875rem;
+    opacity: 0.85;
+    margin-top: 0.25rem;
+}
+
+nav {
+    background: #1e40af;
+    padding: 0.75rem 0;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 1.5rem;
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+nav a:hover {
+    opacity: 1;
+    text-decoration: underline;
+}
+
+main {
+    padding: 2rem 1.5rem;
+    min-height: calc(100vh - 200px);
+}
+
+.page-header {
+    margin-bottom: 1.5rem;
+}
+
+.page-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.muted {
+    color: #6b7280;
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.card h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e3a8a;
+}
+
+.card p {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.filtros {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.filtro-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.filtro-campo label {
+    font-size: 0.8rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.filtro-campo select,
+.filtro-campo input {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: white;
+    min-width: 180px;
+}
+
+button,
+.btn-primario {
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.25rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+button:hover,
+.btn-primario:hover {
+    background: #1e40af;
+}
+
+.btn-secundario {
+    background: white;
+    color: #1e3a8a;
+    border: 1px solid #d1d5db;
+    padding: 0.6rem 1.25rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.btn-secundario:hover {
+    background: #f3f4f6;
+}
+
+.tabela {
+    width: 100%;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    border-collapse: collapse;
+    overflow: hidden;
+}
+
+.tabela thead {
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.tabela th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-size: 0.8rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.tabela td {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid #f3f4f6;
+    font-size: 0.92rem;
+}
+
+.tabela tbody tr:hover {
+    background: #f9fafb;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.badge-em_uso {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badge-em_manutencao {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-inativo {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.vazio {
+    background: white;
+    padding: 3rem;
+    text-align: center;
+    color: #6b7280;
+    border-radius: 8px;
+    border: 1px dashed #d1d5db;
+}
+
+footer {
+    background: #1f2937;
+    color: #9ca3af;
+    padding: 1.5rem 0;
+    margin-top: 3rem;
+    font-size: 0.85rem;
+    text-align: center;
+}
