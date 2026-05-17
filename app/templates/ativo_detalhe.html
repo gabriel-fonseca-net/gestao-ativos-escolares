@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}{{ ativo.numero_patrimonio }}{% endblock %}
+
+{% block content %}
+<div class="page-header page-header-acao">
+    <div>
+        <h2>{{ ativo.numero_patrimonio }}</h2>
+        <p class="muted">{{ ativo.descricao }}</p>
+    </div>
+    <div>
+        <a href="{{ url_for('main.editar_ativo', ativo_id=ativo.id) }}" class="btn-secundario">Editar</a>
+        <a href="{{ url_for('main.listar_ativos') }}" class="btn-secundario">Voltar</a>
+    </div>
+</div>
+
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+        {% for categoria, msg in mensagens %}
+            <div class="flash flash-{{ categoria }}">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="detalhe-grid">
+    <div class="card-detalhe">
+        <h3>Informações</h3>
+        <dl class="dados">
+            <dt>Categoria</dt>
+            <dd>{{ ativo.categoria.nome }}</dd>
+
+            <dt>Escola</dt>
+            <dd>{{ ativo.escola.nome }}</dd>
+
+            <dt>Localização atual</dt>
+            <dd>{{ ativo.localizacao or "—" }}</dd>
+
+            <dt>Responsável</dt>
+            <dd>{{ ativo.responsavel or "—" }}</dd>
+
+            <dt>Situação</dt>
+            <dd>
+                <span class="badge badge-{{ ativo.situacao }}">
+                    {% if ativo.situacao == "em_uso" %}Em uso
+                    {% elif ativo.situacao == "em_manutencao" %}Em manutenção
+                    {% elif ativo.situacao == "inativo" %}Inativo
+                    {% endif %}
+                </span>
+            </dd>
+
+            <dt>Marca / Modelo</dt>
+            <dd>{{ ativo.marca or "—" }} {{ ativo.modelo or "" }}</dd>
+
+            <dt>Número de série</dt>
+            <dd>{{ ativo.numero_serie or "—" }}</dd>
+
+            <dt>Cadastrado em</dt>
+            <dd>{{ ativo.data_cadastro.strftime("%d/%m/%Y %H:%M") }}</dd>
+
+            {% if ativo.observacoes %}
+            <dt>Observações</dt>
+            <dd>{{ ativo.observacoes }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+
+    <div class="card-detalhe">
+        <h3>Registrar movimentação</h3>
+        <form method="post" action="{{ url_for('main.nova_movimentacao', ativo_id=ativo.id) }}" class="form-mov">
+            {{ form.hidden_tag() }}
+            <p class="muted-pequeno">
+                De: <strong>{{ ativo.localizacao or "—" }}</strong>
+            </p>
+            <div class="form-campo">
+                {{ form.localizacao_destino.label }}
+                {{ form.localizacao_destino(class="input") }}
+                {% for erro in form.localizacao_destino.errors %}
+                    <span class="erro">{{ erro }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-campo">
+                {{ form.motivo.label }}
+                {{ form.motivo(class="input", rows=3) }}
+            </div>
+            <button type="submit" class="btn-primario">Registrar</button>
+        </form>
+    </div>
+</div>
+
+<div class="card-detalhe card-largo">
+    <h3>Histórico de movimentações</h3>
+    {% if movimentacoes %}
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Origem</th>
+                    <th>Destino</th>
+                    <th>Motivo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mov in movimentacoes %}
+                <tr>
+                    <td>{{ mov.data_movimentacao.strftime("%d/%m/%Y %H:%M") }}</td>
+                    <td>{{ mov.localizacao_origem or "—" }}</td>
+                    <td><strong>{{ mov.localizacao_destino }}</strong></td>
+                    <td>{{ mov.motivo or "—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="vazio-pequeno">Nenhuma movimentação registrada ainda.</p>
+    {% endif %}
+</div>
+{% endblock %}

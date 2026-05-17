@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from app import db
-from app.models import Ativo, Escola, Categoria
-from app.forms import AtivoForm
+from app.models import Ativo, Escola, Categoria, Movimentacao
+from app.forms import AtivoForm, MovimentacaoForm
 
 bp = Blueprint("main", __name__)
 
@@ -171,3 +171,53 @@ def excluir_ativo(ativo_id):
     db.session.commit()
     flash(f"Ativo {patrimonio} excluído.", "sucesso")
     return redirect(url_for("main.listar_ativos"))
+
+@bp.route("/ativos/<int:ativo_id>")
+def detalhe_ativo(ativo_id):
+    ativo = Ativo.query.get_or_404(ativo_id)
+    form = MovimentacaoForm()
+    movimentacoes = (
+        Movimentacao.query.filter_by(ativo_id=ativo.id)
+        .order_by(Movimentacao.data_movimentacao.desc())
+        .all()
+    )
+    return render_template(
+        "ativo_detalhe.html",
+        ativo=ativo,
+        form=form,
+        movimentacoes=movimentacoes,
+    )
+
+
+@bp.route("/ativos/<int:ativo_id>/movimentacao", methods=["POST"])
+def nova_movimentacao(ativo_id):
+    ativo = Ativo.query.get_or_404(ativo_id)
+    form = MovimentacaoForm()
+
+    if not form.validate_on_submit():
+        flash("Preencha a nova localização.", "erro")
+        return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+    destino = form.localizacao_destino.data.strip()
+    origem = ativo.localizacao
+
+    if destino == origem:
+        flash("A nova localização é igual à atual.", "erro")
+        return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+
+    movimentacao = Movimentacao(
+        ativo_id=ativo.id,
+        localizacao_origem=origem,
+        localizacao_destino=destino,
+        motivo=form.motivo.data.strip() or None,
+    )
+
+    ativo.localizacao = destino
+
+    db.session.add(movimentacao)
+    db.session.commit()
+
+
+    flash(f"Movimentação registrada: {origem or '—'} → {destino}.", "sucesso")
+    return redirect(url_for("main.detalhe_ativo", ativo_id=ativo.id))
+

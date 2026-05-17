@@ -67,7 +67,7 @@
     <tbody>
         {% for ativo in ativos %}
         <tr>
-            <td><strong>{{ ativo.numero_patrimonio }}</strong></td>
+            <td><a href="{{ url_for('main.detalhe_ativo', ativo_id=ativo.id) }}" class="link-patrimonio"><strong>{{ ativo.numero_patrimonio }}</strong></a></td>
             <td>{{ ativo.descricao }}</td>
             <td>{{ ativo.categoria.nome }}</td>
             <td>{{ ativo.escola.nome }}</td>

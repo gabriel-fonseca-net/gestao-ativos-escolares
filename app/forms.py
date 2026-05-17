@@ -39,3 +39,11 @@ class AtivoForm(FlaskForm):
     categoria_id = SelectField(
         "Categoria", coerce=int, validators=[DataRequired(message="Selecione")]
     )
+
+
+class MovimentacaoForm(FlaskForm):
+    localizacao_destino = StringField(
+        "Nova localização",
+        validators=[DataRequired(message="Obrigatório"), Length(max=150)],
+    )
+    motivo = TextAreaField("Motivo (opcional)", validators=[Optional()])
